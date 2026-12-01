@@ -984,7 +984,7 @@ export async function pickMorrowindFiles() {
   return pickAssetFolder({
     title: 'Your Morrowind data',
     blurb: `<p>Pick your Morrowind <b>Data Files</b> folder (or just
-      <b>Morrowind.bsa</b>). Nothing is uploaded. It is stored in this
+      <b>Morrowind.bsa and Morrowind.esm</b>). Nothing is uploaded. It is stored in this
       browser, like your ARENA2 folder.</p>
       <p style="color:#999">Used for the optional 3D models. You need
       to own Morrowind. Tribunal.bsa and Bloodmoon.bsa are used too if
@@ -993,6 +993,7 @@ export async function pickMorrowindFiles() {
       priority over the archives.</p>`,
     store: storeMorrowindFiles,
     register: registerMorrowindData,
+    multipleFiles: true
   });
 }
 
@@ -1075,7 +1076,7 @@ export const ASSET_PICKER_Z = 40;
 let _pickerOpen = false;
 export const assetPickerOpen = () => _pickerOpen;
 
-async function pickAssetFolder({ title, blurb, store, register, zip = null, directory = true, accept = '', doneText = null }) {
+async function pickAssetFolder({ title, blurb, store, register, zip = null, directory = true, accept = '', doneText = null, multipleFiles = false } ) {
   return new Promise((resolve) => {
     const ui = document.createElement('div');
     _pickerOpen = true;
@@ -1089,6 +1090,7 @@ async function pickAssetFolder({ title, blurb, store, register, zip = null, dire
         ${blurb}
         <input type="file" id="pickassets" ${directory ? 'webkitdirectory' : ''} ${accept ? `accept="${accept}"` : ''} multiple style="margin:8px">
         ${zip ? '<p style="margin:4px 0">or its .zip: <input type="file" id="pickzip" accept=".zip,application/zip" style="margin:8px"></p>' : ''}
+        ${multipleFiles ? `<p style="margin:4px 0">or just the essentials files: <input type="file" id="pickfiles" ${accept ? `accept="${accept}"` : ''} multiple style="margin:8px"></p>` : ''}
         <p id="amsg" style="color:#8a8"></p>
         <button id="adone" style="margin-top:8px">Close</button>
       </div>`;
@@ -1107,7 +1109,9 @@ async function pickAssetFolder({ title, blurb, store, register, zip = null, dire
         msg.textContent = `could not store that: ${err?.message ?? err}`;
       }
     };
-    ui.querySelector('#pickassets').addEventListener('change', (e) => take([...e.target.files]));
+    ui.querySelectorAll('#pickassets, #pickfiles').forEach((el) => {
+      el.addEventListener('change', (e) => take([...e.target.files]));
+    });
     // L10N3b: a pack as it was downloaded - its zip, read here with only the entries `zip` picks inflated, each handed
     // on shaped as a picked folder's file is (its path, its bytes)
     ui.querySelector('#pickzip')?.addEventListener('change', async (e) => {
